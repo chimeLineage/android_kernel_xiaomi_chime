@@ -2879,67 +2879,103 @@ static int msm_bt_sample_rate_tx_put(struct snd_kcontrol *kcontrol,
 	return 0;
 }
 
-//added by uner start
-extern unsigned char aw87xxx_show_current_mode(int32_t channel); 
-extern int aw87xxx_audio_scene_load(uint8_t mode, int32_t channel);
-extern unsigned char aw87xxx_show_current_mode1(int32_t channel); 
-extern int aw87xxx_audio_scene_load1(uint8_t mode, int32_t channel);
-
-static const char *const aw87xxx_mode_function_text[] = { "Off", "Music", "Voice", "Fm", "Rcv" };
-enum { AW87XXX_LEFT_CHANNEL = 0, AW87XXX_RIGHT_CHANNEL = 1, };
-
-static SOC_ENUM_SINGLE_EXT_DECL(aw87xxx_mode_function, aw87xxx_mode_function_text);
-
-static int aw87xxx_mode_get_0(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol) 
-{ 
-    unsigned char current_mode; 
-    current_mode = aw87xxx_show_current_mode(AW87XXX_LEFT_CHANNEL); 
-    ucontrol->value.integer.value[0] = current_mode;
-    pr_info("%s: get mode:%d\n", __func__, current_mode);
-    return 0; 
+extern unsigned char aw87359_audio_dspk(void);
+extern unsigned char aw87359_audio_abrcv(void);
+extern unsigned char aw87359_audio_off(void);
+static int aw87359_spk_control = 0;
+static int aw87359_rcv_control = 0;
+static const char *const ext_top_speaker_amp_function[] = { "Off", "On" };
+static const char *const ext_receiver_amp_function[] = { "Off", "On" };
+static int ext_top_speaker_amp_get(struct snd_kcontrol *kcontrol,
+		struct snd_ctl_elem_value *ucontrol)
+{
+	ucontrol->value.integer.value[0] = aw87359_spk_control;
+	pr_debug("%s: aw87359_spk_control = %d\n", __func__,
+		aw87359_spk_control);
+	return 0;
 }
 
-static int aw87xxx_mode_set_0(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol) 
-{ 
-    int ret = 0;
-    unsigned char set_mode;
+static int ext_top_speaker_amp_put(struct snd_kcontrol *kcontrol,
+		struct snd_ctl_elem_value *ucontrol)
+{
+	if(ucontrol->value.integer.value[0] == aw87359_spk_control){
+		return 1;
+	}
+	aw87359_spk_control = ucontrol->value.integer.value[0];
+	if(ucontrol->value.integer.value[0]) {
+		aw87359_audio_dspk();
+	} else {
+		aw87359_audio_off();
+	}
+	pr_debug("%s: value.integer.value = %d\n", __func__,
+		ucontrol->value.integer.value[0]);
+	return 0;
+	}
 
-    set_mode = ucontrol->value.integer.value[0];
-    ret = aw87xxx_audio_scene_load(set_mode, AW87XXX_LEFT_CHANNEL); 
-    if (ret < 0) 
-    {
-        pr_err("%s: mode:%d set failed\n", __func__, set_mode); 
-        return -EPERM; 
-    } 
-    pr_info("%s: set mode:%d success", __func__, set_mode); 
-    return 0; 
+static int ext_receiver_amp_get(struct snd_kcontrol *kcontrol,
+		struct snd_ctl_elem_value *ucontrol)
+{
+	ucontrol->value.integer.value[0] = aw87359_rcv_control;
+	pr_debug("%s: aw87359_rcv_control = %d\n", __func__,
+		aw87359_rcv_control);
+	return 0;
 }
 
-static int aw87xxx_mode_get_1(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol)
-{ 
-    unsigned char current_mode;
-    current_mode = aw87xxx_show_current_mode1(AW87XXX_RIGHT_CHANNEL);
-    ucontrol->value.integer.value[0] = current_mode; 
-    pr_info("%s: get mode:%d\n", __func__, current_mode);
-    return 0; 
+static int ext_receiver_amp_put(struct snd_kcontrol *kcontrol,
+		struct snd_ctl_elem_value *ucontrol)
+{
+	if(ucontrol->value.integer.value[0] == aw87359_rcv_control){
+		return 1;
+	}
+	aw87359_rcv_control = ucontrol->value.integer.value[0];
+	if(ucontrol->value.integer.value[0]) {
+		aw87359_audio_abrcv();
+	} else {
+		aw87359_audio_off();
+	}
+	pr_debug("%s: value.integer.value = %d\n", __func__,
+		ucontrol->value.integer.value[0]);
+	return 0;
 }
 
-static int aw87xxx_mode_set_1(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol) 
-{ 
-    int ret = 0;
-    unsigned char set_mode;
-
-    set_mode = ucontrol->value.integer.value[0];
-    ret = aw87xxx_audio_scene_load1(set_mode, AW87XXX_RIGHT_CHANNEL); 
-    if (ret < 0) 
-    { 
-        pr_err("%s: mode:%d set failed\n", __func__, set_mode); 
-        return -EPERM; 
-    }
-    pr_info("%s: set mode:%d success", __func__, set_mode);
-    return 0; 
+extern unsigned char aw87519_audio_kspk(void);
+extern unsigned char aw87519_audio_off(void);
+static int aw87519_spk_control = 0;
+static const char *const ext_bottom_speaker_amp_function[] = { "Off", "On" };
+static int ext_bottom_speaker_amp_get(struct snd_kcontrol *kcontrol,
+		struct snd_ctl_elem_value *ucontrol)
+{
+	ucontrol->value.integer.value[0] = aw87519_spk_control;
+	pr_debug("%s: aw87519_spk_control = %d\n", __func__,
+		aw87519_spk_control);
+	return 0;
 }
-//added by uner end
+
+static int ext_bottom_speaker_amp_put(struct snd_kcontrol *kcontrol,
+		struct snd_ctl_elem_value *ucontrol)
+{
+	if(ucontrol->value.integer.value[0] == aw87519_spk_control){
+		return 1;
+	}
+	aw87519_spk_control = ucontrol->value.integer.value[0];
+	if(ucontrol->value.integer.value[0]) {
+		aw87519_audio_kspk();
+	} else {
+		aw87519_audio_off();
+	}
+	pr_debug("%s: value.integer.value = %d\n", __func__,
+		ucontrol->value.integer.value[0]);
+	return 0;
+}
+
+static const struct soc_enum msm_snd_enum[] = {
+	SOC_ENUM_SINGLE_EXT(ARRAY_SIZE(ext_top_speaker_amp_function),
+				ext_top_speaker_amp_function),
+	SOC_ENUM_SINGLE_EXT(ARRAY_SIZE(ext_receiver_amp_function),
+				ext_receiver_amp_function),
+	SOC_ENUM_SINGLE_EXT(ARRAY_SIZE(ext_bottom_speaker_amp_function),
+				ext_bottom_speaker_amp_function),
+};
 
 static const struct snd_kcontrol_new msm_int_snd_controls[] = {
 	SOC_ENUM_EXT("RX_CDC_DMA_RX_0 Channels", rx_cdc_dma_rx_0_chs,
@@ -2974,6 +3010,12 @@ static const struct snd_kcontrol_new msm_int_snd_controls[] = {
 			cdc_dma_rx_format_get, cdc_dma_rx_format_put),
 	SOC_ENUM_EXT("RX_CDC_DMA_RX_5 Format", rx_cdc_dma_rx_5_format,
 			cdc_dma_rx_format_get, cdc_dma_rx_format_put),
+	SOC_ENUM_EXT("Ext_TOP_Speaker_Amp", msm_snd_enum[0],
+			ext_top_speaker_amp_get, ext_top_speaker_amp_put),
+	SOC_ENUM_EXT("Ext_Receiver_Amp", msm_snd_enum[1],
+			ext_receiver_amp_get, ext_receiver_amp_put),
+	SOC_ENUM_EXT("Ext_BOTTOM_Speaker_Amp", msm_snd_enum[2],
+			ext_bottom_speaker_amp_get, ext_bottom_speaker_amp_put),
 	SOC_ENUM_EXT("TX_CDC_DMA_TX_0 Format", tx_cdc_dma_tx_0_format,
 			cdc_dma_tx_format_get, cdc_dma_tx_format_put),
 	SOC_ENUM_EXT("TX_CDC_DMA_TX_3 Format", tx_cdc_dma_tx_3_format,
@@ -3030,16 +3072,6 @@ static const struct snd_kcontrol_new msm_int_snd_controls[] = {
 			va_cdc_dma_tx_2_sample_rate,
 			cdc_dma_tx_sample_rate_get,
 			cdc_dma_tx_sample_rate_put),
-	//added by uner start
-	SOC_ENUM_EXT("aw87xxx_mode_switch_0",
-			aw87xxx_mode_function,
-			aw87xxx_mode_get_0,
-			aw87xxx_mode_set_0), 
-	SOC_ENUM_EXT("aw87xxx_mode_switch_1",
-			aw87xxx_mode_function,
-			aw87xxx_mode_get_1,
-			aw87xxx_mode_set_1),
-	//added by uner end
 };
 
 static const struct snd_kcontrol_new msm_common_snd_controls[] = {
@@ -4462,8 +4494,8 @@ static void *def_wcd_mbhc_cal(void)
 		(sizeof(btn_cfg->_v_btn_low[0]) * btn_cfg->num_btn);
 
 	btn_high[0] = 75;
-	btn_high[1] = 150;
-	btn_high[2] = 237;
+	btn_high[1] = 225;
+	btn_high[2] = 450;
 	btn_high[3] = 500;
 	btn_high[4] = 500;
 	btn_high[5] = 500;
