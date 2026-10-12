@@ -79,3 +79,6 @@ obj-$(CONFIG_FPR_FPC)		+= fpr_FingerprintCard/
 obj-y                           += qrc/
 obj-$(CONFIG_KINECTICS_XR_NORDIC) += kxrctrl/
 obj-$(CONFIG_AW862XX_HAPTIC)	+= aw862xx_haptic/
+obj-$(CONFIG_GOODIX_FINGERPRINT)	+= goodix/
+obj-$(CONFIG_FOCALTECH_FINGERPRINT)	+= focaltech/
+obj-$(CONFIG_CDFINGER_FINGERPRINT)	+= cdfingerfp/
