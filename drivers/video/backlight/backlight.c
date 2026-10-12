@@ -335,8 +335,9 @@ static int bd_cdev_get_cur_brightness(struct thermal_cooling_device *cdev,
 {
 	struct backlight_device *bd = (struct backlight_device *)cdev->devdata;
 
-	*state = bd->props.max_brightness - bd->thermal_brightness_limit;
-
+	*state = bd->thermal_brightness_limit > 0 ?
+	        bd->thermal_brightness_limit:
+	        bd->props.max_brightness;
 	return 0;
 }
 
@@ -349,11 +350,13 @@ static int bd_cdev_set_cur_brightness(struct thermal_cooling_device *cdev,
 	if (state > bd->props.max_brightness)
 		return -EINVAL;
 
-	brightness_lvl = bd->props.max_brightness - state;
+	brightness_lvl = state;
 	if (brightness_lvl == bd->thermal_brightness_limit)
 		return 0;
+	/* Xiaomi semantics: state is the brightness limit, 0 lifts it. */
+	bd->thermal_brightness_limit = (state == 0) ?
+	        bd->props.max_brightness : state;
 
-	bd->thermal_brightness_limit = brightness_lvl;
 	brightness_lvl = (bd->usr_brightness_req
 				<= bd->thermal_brightness_limit) ?
 				bd->usr_brightness_req :
