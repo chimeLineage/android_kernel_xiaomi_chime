@@ -1,3 +1,18 @@
+# Xiaomi chime: bengal.dtb plus the one overlay of the selected board. The
+# overlays of the other bengal boards carry the same msm-id and board-id, so
+# building them would leave the pick to the bootloader.
+ifeq ($(CONFIG_BOARD_XIAOMI_SM6115),y)
+ifeq ($(CONFIG_BUILD_ARM64_DT_OVERLAY),y)
+dtbo-$(CONFIG_BOARD_CITRUS) += citrus-bengal-idp-overlay.dtbo
+dtbo-$(CONFIG_BOARD_LIME) += lime-bengal-idp-overlay.dtbo
+
+citrus-bengal-idp-overlay.dtbo-base := bengal.dtb
+lime-bengal-idp-overlay.dtbo-base := bengal.dtb
+else
+dtb-y += bengal-idp.dtb
+endif
+else # CONFIG_BOARD_XIAOMI_SM6115
+
 ifeq ($(CONFIG_BUILD_ARM64_DT_OVERLAY),y)
         dtbo-$(CONFIG_ARCH_KONA) += \
                 kona-cdp-overlay.dtbo \
@@ -510,6 +525,8 @@ dtb-$(CONFIG_ARCH_SDM429) += sdm429-mtp.dtb \
 	sda429-mtp.dtb \
 	sda429-cdp.dtb
 endif
+
+endif # CONFIG_BOARD_XIAOMI_SM6115
 
 always		:= $(dtb-y)
 subdir-y	:= $(dts-dirs)
