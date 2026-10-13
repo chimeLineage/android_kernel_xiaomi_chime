@@ -3,6 +3,8 @@
  * Copyright (c) 2017-2020, The Linux Foundation. All rights reserved.
  */
 
+#include <linux/of.h>
+#include <linux/of_address.h>
 #include "dsi_ctrl_hw.h"
 #include "dsi_ctrl_reg.h"
 #include "dsi_hw.h"
@@ -14,8 +16,8 @@
 #define DSI_DMA_SCHEDULE_CTRL 0x100
 
 /* MDP INTF registers to be mapped*/
-#define MDP_INTF1_TEAR_LINE_COUNT 0xAE6BAB0
-#define MDP_INTF1_LINE_COUNT 0xAE6B8B0
+#define MDP_INTF_TEAR_LINE_COUNT_OFF 0x2B0
+#define MDP_INTF_LINE_COUNT_OFF 0xB0
 
 /**
  * dsi_ctrl_hw_22_phy_reset_config() - to configure clamp control during ulps
@@ -131,6 +133,33 @@ void dsi_ctrl_hw_22_config_clk_gating(struct dsi_ctrl_hw *ctrl, bool enable,
 	DSI_DISP_CC_W32(ctrl, DISP_CC_MISC_CMD_REG_OFF, reg);
 }
 
+/*
+ * Physical base of MDP INTF1, from mdp_phys and qcom,sde-intf-off of the
+ * sde-kms node. CAF hard-coded 0xAE6B800 (kona), which on bengal (MDP at
+ * 0x5E00000) is not an MDP register, so the DMA scheduling read garbage
+ * as the line count. On kona this gives the same 0xAE6B800.
+ */
+static int dsi_ctrl_hw_22_mdp_intf1_base(phys_addr_t *base)
+{
+	struct device_node *np;
+	struct resource res;
+	u32 intf1 = 0;
+	int idx, rc = -ENODEV;
+
+	np = of_find_compatible_node(NULL, NULL, "qcom,sde-kms");
+	if (!np)
+		return rc;
+	idx = of_property_match_string(np, "reg-names", "mdp_phys");
+	if (idx >= 0 && !of_address_to_resource(np, idx, &res) &&
+	    !of_property_read_u32_index(np, "qcom,sde-intf-off", 1, &intf1) &&
+	    intf1) {
+		*base = res.start + intf1;
+		rc = 0;
+	}
+	of_node_put(np);
+	return rc;
+}
+
 /**
  * dsi_ctrl_hw_22_map_mdp_regs() - maps MDP interface line count registers.
  * @pdev:		Pointer to platform device.
@@ -143,9 +172,17 @@ int dsi_ctrl_hw_22_map_mdp_regs(struct platform_device *pdev,
 {
 	int rc = 0;
 	void __iomem *ptr = NULL, *ptr1 = NULL;
+	phys_addr_t intf1;
 
 	if (ctrl->index == 0) {
-		ptr = devm_ioremap(&pdev->dev, MDP_INTF1_TEAR_LINE_COUNT, 1);
+		/* without the INTF1 base, leave the line count unmapped (reads 0) */
+		if (dsi_ctrl_hw_22_mdp_intf1_base(&intf1)) {
+			DSI_CTRL_HW_ERR(ctrl, "MDP INTF1 base not found\n");
+			return 0;
+		}
+		DSI_CTRL_HW_INFO(ctrl, "MDP INTF1 line count at %pa\n", &intf1);
+		ptr = devm_ioremap(&pdev->dev,
+				intf1 + MDP_INTF_TEAR_LINE_COUNT_OFF, 4);
 		if (IS_ERR_OR_NULL(ptr)) {
 			DSI_CTRL_HW_ERR(ctrl,
 				"MDP TE LINE COUNT address not found\n");
@@ -153,7 +190,8 @@ int dsi_ctrl_hw_22_map_mdp_regs(struct platform_device *pdev,
 			return rc;
 		}
 
-		ptr1 = devm_ioremap(&pdev->dev, MDP_INTF1_LINE_COUNT, 1);
+		ptr1 = devm_ioremap(&pdev->dev,
+				intf1 + MDP_INTF_LINE_COUNT_OFF, 4);
 		if (IS_ERR_OR_NULL(ptr1)) {
 			DSI_CTRL_HW_ERR(ctrl,
 				"MDP TE LINE COUNT address not found\n");
