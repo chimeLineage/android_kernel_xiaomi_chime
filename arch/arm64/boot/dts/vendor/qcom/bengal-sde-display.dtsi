@@ -190,7 +190,13 @@
 
 
 &dsi_ft8719_truly_v2_video {
-	qcom,esd-check-enabled;
+	/*
+	 * ESD check off: with the CAF video mode DMA scheduling in dsi_ctrl.c,
+	 * the LP read of 0x0A sometimes returns 0x08 instead of 0x9C while
+	 * the panel is fine, and every mismatch blanks and resets the panel
+	 * (every 8-10 s during video playback). The Xiaomi kernel, with the
+	 * same values, did not misread.
+	 */
 	qcom,mdss-dsi-panel-status-check-mode = "reg_read";
 	qcom,mdss-dsi-panel-status-command = [06 01 00 01 00 00 01 0A
 										06 01 00 01 00 00 01 0D
