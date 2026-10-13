@@ -416,6 +416,12 @@ static int32_t cam_eeprom_platform_driver_probe(
 	struct cam_eeprom_ctrl_t       *e_ctrl = NULL;
 	struct cam_eeprom_soc_private  *soc_private = NULL;
 
+	if (!cam_sensor_util_sku_allows(pdev->dev.of_node)) {
+		CAM_INFO(CAM_EEPROM, "%pOF is for another hardware SKU, skipped",
+			pdev->dev.of_node);
+		return -ENODEV;
+	}
+
 	e_ctrl = kzalloc(sizeof(struct cam_eeprom_ctrl_t), GFP_KERNEL);
 	if (!e_ctrl)
 		return -ENOMEM;

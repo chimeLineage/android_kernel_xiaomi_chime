@@ -269,6 +269,12 @@ static int32_t cam_sensor_driver_platform_probe(
 	struct cam_sensor_ctrl_t *s_ctrl = NULL;
 	struct cam_hw_soc_info *soc_info = NULL;
 
+	if (!cam_sensor_util_sku_allows(pdev->dev.of_node)) {
+		CAM_INFO(CAM_SENSOR, "%pOF is for another hardware SKU, skipped",
+			pdev->dev.of_node);
+		return -ENODEV;
+	}
+
 	/* Create sensor control structure */
 	s_ctrl = devm_kzalloc(&pdev->dev,
 		sizeof(struct cam_sensor_ctrl_t), GFP_KERNEL);

@@ -3,7 +3,9 @@
  * Copyright (c) 2017-2019, The Linux Foundation. All rights reserved.
  */
 
+#include <linux/init.h>
 #include <linux/kernel.h>
+#include <linux/string.h>
 #include "cam_sensor_util.h"
 #include "cam_mem_mgr.h"
 #include "cam_res_mgr_api.h"
@@ -2357,4 +2359,40 @@ int cam_sensor_util_power_down(struct cam_sensor_power_ctrl_t *ctrl,
 	cam_sensor_util_request_gpio_table(soc_info, 0);
 
 	return 0;
+}
+
+/*
+ * One kernel serves citrus (POCO M3) and lime, lemon and pomelo, whose macro
+ * cameras use different clock, reset and power pins. A camera node may name
+ * the hardware SKU it is for: "xiaomi,hw-sku-only" probes only on that SKU,
+ * "xiaomi,hw-sku-not" everywhere else. The SKU is androidboot.product.hardware.sku
+ * from the command line. Without it, "only" nodes stay off and "not" nodes
+ * probe, which is the behaviour from before these properties existed.
+ */
+bool cam_sensor_util_sku_allows(struct device_node *np)
+{
+	static const char key[] = "androidboot.product.hardware.sku=";
+	const char *cmd = saved_command_line, *p, *want;
+	char sku[32] = "";
+	size_t n;
+
+	for (p = strstr(cmd, key); p; p = strstr(p + 1, key)) {
+		if (p != cmd && p[-1] != ' ')
+			continue;
+		p += sizeof(key) - 1;
+		n = strcspn(p, " ");
+		if (n < sizeof(sku)) {
+			memcpy(sku, p, n);
+			sku[n] = '\0';
+		}
+		break;
+	}
+
+	if (!of_property_read_string(np, "xiaomi,hw-sku-only", &want) &&
+		strcmp(want, sku))
+		return false;
+	if (!of_property_read_string(np, "xiaomi,hw-sku-not", &want) &&
+		!strcmp(want, sku))
+		return false;
+	return true;
 }
