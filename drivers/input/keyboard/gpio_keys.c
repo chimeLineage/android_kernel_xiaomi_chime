@@ -871,7 +871,15 @@ static int gpio_keys_probe(struct platform_device *pdev)
 		ddata->key_pinctrl = NULL;
 	}
 
-	if (ddata->key_pinctrl) {
+	/*
+	 * The tlmm_gpio_key_* states are for trees that define them (the pro1x
+	 * camera button). Trees with only a "default" state, which the pinctrl
+	 * core already applied, would otherwise fail the probe and lose every
+	 * key, as the chime volume up did.
+	 */
+	if (ddata->key_pinctrl &&
+	    !IS_ERR(pinctrl_lookup_state(ddata->key_pinctrl,
+					 "tlmm_gpio_key_active"))) {
 		error = gpio_keys_pinctrl_configure(ddata, true);
 		if (error) {
 			dev_err(dev, "cannot set ts pinctrl active state\n");
