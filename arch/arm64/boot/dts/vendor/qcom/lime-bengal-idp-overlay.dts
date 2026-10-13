@@ -4,6 +4,7 @@
 #include <dt-bindings/interrupt-controller/arm-gic.h>
 #include "bengal-idp.dtsi"
 #include "camera/bengal-camera-sensor-idp.dtsi"
+#include "camera/chime-camera-macro-citrus.dtsi"
 
 / {
 	model = "Qualcomm Technologies, Inc. LIME BENGAL IDP";

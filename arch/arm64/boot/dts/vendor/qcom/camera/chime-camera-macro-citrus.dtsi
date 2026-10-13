@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * The citrus (POCO M3) macro camera, copied from citrus-camera-sensor-idp.dtsi.
+ * The kernel builds the lime camera tree for every chime variant, and the
+ * citrus macro uses other clock, reset and power pins, so it never answered.
+ * These nodes probe only when the bootloader says the SKU is citrus; the lime
+ * macro nodes carry xiaomi,hw-sku-not = "citrus" (cam_sensor_util_sku_allows).
+ */
+
+&cam_cci0 {
+	eeprom_rear_aux2_citrus: qcom,eeprom3-citrus {
+		cell-index = <3>;
+		xiaomi,hw-sku-only = "citrus";
+		compatible = "qcom,eeprom";
+		/*cam_vio-supply = <&L7P>;*/
+		/*cam_vana-supply = <&L6P>;*/
+		/*cam_vdig-supply = <&L1P>;*/
+		cam_clk-supply = <&gcc_camss_top_gdsc>;
+		regulator-names = "cam_clk";
+		rgltr-cntrl-support;
+		pwm-switch;
+		rgltr-min-voltage = <0>;
+		rgltr-max-voltage = <0>;
+		rgltr-load-current = <0>;
+		gpio-no-mux = <0>;
+		pinctrl-names = "cam_default", "cam_suspend";
+		pinctrl-0 = <&cam_sensor_mclk2_active>;
+		pinctrl-1 = <&cam_sensor_mclk2_suspend>;
+		gpios = <&tlmm 27 0>;
+		gpio-req-tbl-num = <0>;
+		gpio-req-tbl-flags = <1>;
+		gpio-req-tbl-label = "CAMIF_MCLK2";
+		sensor-mode = <0>;
+		cci-master = <0>;
+		status = "ok";
+		clocks = <&gcc GCC_CAMSS_MCLK2_CLK>;
+		clock-names = "cam_clk";
+		clock-cntl-level = "turbo";
+		clock-rates = <24000000>;
+	};
+
+	qcom,cam-sensor3-citrus {
+		cell-index = <3>;
+		xiaomi,hw-sku-only = "citrus";
+		compatible = "qcom,cam-sensor";
+		csiphy-sd-index = <1>;
+		sensor-position-roll = <90>;
+		sensor-position-pitch = <0>;
+		sensor-position-yaw = <180>;
+		led-flash-src = <&led_flash_rear_aux2>;
+		eeprom-src = <&eeprom_rear_aux2_citrus>;
+		/*cam_vio-supply = <&L9A>;*/
+		/*cam_vana-supply = <&L6P>;*/
+		/*cam_vdig-supply = <&L1P>;*/
+		cam_clk-supply = <&gcc_camss_top_gdsc>;
+		regulator-names = "cam_clk";
+		rgltr-cntrl-support;
+		pwm-switch;
+		rgltr-min-voltage = <0>;
+		rgltr-max-voltage = <0>;
+		rgltr-load-current = <0>;
+		gpio-no-mux = <0>;
+		pinctrl-names = "cam_default", "cam_suspend";
+		pinctrl-0 = <&cam_sensor_macro3_mclk_active
+				&cam_sensor_wide_reset_active
+				&cam_sensor_csi_mux_oe_active
+				&wl2836_dvdd_en_active>;
+		pinctrl-1 = <&cam_sensor_macro3_mclk_suspend
+				&cam_sensor_wide_reset_suspend
+				&cam_sensor_csi_mux_oe_suspend
+				&wl2836_dvdd_en_suspend>;
+		gpios = <&tlmm 27 0>,
+				<&tlmm 107 0>,
+				<&tlmm 31 0>,
+				<&tlmm 66 0>;
+		gpio-reset = <1>;
+		gpio-custom1 = <2>;
+		gpio-custom2 = <3>;
+		gpio-req-tbl-num = <0 1 2 3>;
+		gpio-req-tbl-flags = <1 0 0 0>;
+		gpio-req-tbl-label = "CAM_MACRO_MCLK",
+				 			 "CAM_MACRO_RESET",
+				 			 "CAM_MACRO_DVDD",
+				 			 "CAM_MACRO_AVDD";
+		sensor-mode = <0>;
+		cci-master = <0>;
+		status = "ok";
+		clocks = <&gcc GCC_CAMSS_MCLK2_CLK>;
+		clock-names = "cam_clk";
+		clock-cntl-level = "turbo";
+		clock-rates = <24000000>;
+	};
+};

@@ -205,6 +205,7 @@
 
 	eeprom_rear_aux2: qcom,eeprom3 {
 		cell-index = <3>;
+		xiaomi,hw-sku-not = "citrus";
 		compatible = "qcom,eeprom";
 	    cam_vio-supply = <&macro_iovdd>;
 		cam_clk-supply = <&gcc_camss_top_gdsc>;
@@ -416,6 +417,7 @@
 	/* Rear - Macro Camera*/
 	qcom,cam-sensor3 {
 		cell-index = <3>;
+		xiaomi,hw-sku-not = "citrus";
 		compatible = "qcom,cam-sensor";
 		csiphy-sd-index = <1>;
 		sensor-position-roll = <90>;
