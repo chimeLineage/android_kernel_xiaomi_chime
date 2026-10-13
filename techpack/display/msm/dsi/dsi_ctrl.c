@@ -50,6 +50,16 @@ struct dsi_ctrl_list_item {
 static LIST_HEAD(dsi_ctrl_list);
 static DEFINE_MUTEX(dsi_ctrl_list_lock);
 
+/*
+ * Video mode commands: 1 waits until the MDP INTF line count is away from
+ * the DMA schedule line before triggering (CAF), 0 triggers at once, as the
+ * Xiaomi chime kernel did. Writable at runtime to compare both against the
+ * panel ESD read errors.
+ */
+static int dsi_dma_line_wait = 1;
+module_param(dsi_dma_line_wait, int, 0644);
+MODULE_PARM_DESC(dsi_dma_line_wait, "wait for the MDP line count before video mode DMA commands");
+
 static const enum dsi_ctrl_version dsi_ctrl_v1_4 = DSI_CTRL_VERSION_1_4;
 static const enum dsi_ctrl_version dsi_ctrl_v2_0 = DSI_CTRL_VERSION_2_0;
 static const enum dsi_ctrl_version dsi_ctrl_v2_2 = DSI_CTRL_VERSION_2_2;
@@ -3380,7 +3390,8 @@ int dsi_ctrl_cmd_tx_trigger(struct dsi_ctrl *dsi_ctrl, u32 flags)
 		reinit_completion(&dsi_ctrl->irq_info.cmd_dma_done);
 
 		/* trigger command */
-		if ((dsi_ctrl->host_config.panel_mode == DSI_OP_VIDEO_MODE) &&
+		if (READ_ONCE(dsi_dma_line_wait) &&
+			(dsi_ctrl->host_config.panel_mode == DSI_OP_VIDEO_MODE) &&
 			dsi_hw_ops.schedule_dma_cmd &&
 			(dsi_ctrl->current_state.vid_engine_state ==
 			DSI_CTRL_ENGINE_ON)) {
