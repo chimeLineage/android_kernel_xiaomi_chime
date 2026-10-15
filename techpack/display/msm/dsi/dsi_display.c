@@ -5106,7 +5106,7 @@ static ssize_t dsi_display_set_cabc(struct device *dev,struct device_attribute *
                 return rc;
         }
 
-        pr_info("hyper:_###_%s,set_cabc_cmd: %d\n",__func__, param);
+        pr_debug("%s: cabc %d\n", __func__, param);
         switch(param) {
                 case 0x1: //cabc on
                         dsi_panel_set_feature(display->panel, DSI_CMD_SET_CABC_ON);
@@ -5118,7 +5118,6 @@ static ssize_t dsi_display_set_cabc(struct device *dev,struct device_attribute *
                         pr_err("unknow cmds: %d\n", param);
                         break;
         }
-        pr_err("hyper:_##### cabc over ###\n");
         return len;
 }
 static ssize_t dsi_display_set_cabc_movie(struct device *dev,struct device_attribute *attr,const char *buf,size_t len)
@@ -5151,7 +5150,6 @@ static ssize_t dsi_display_set_cabc_movie(struct device *dev,struct device_attri
                         pr_err("unknow cmds: %d\n", param);
                         break;
         }
-        pr_err("hyper:_##### cabc_movie over ###\n");
         return len;
 }
 
@@ -5185,7 +5183,6 @@ static ssize_t dsi_display_set_cabc_still(struct device *dev,struct device_attri
                         pr_err("unknow cmds: %d\n", param);
                         break;
         }
-        pr_err("hyper:_##### cabc_still over ###\n");
         return len;
 }
 unsigned int hbm_mode;
@@ -5193,7 +5190,7 @@ extern int dsi_hbm_set(enum backlight_hbm_mode hbm_mode);
 static ssize_t dsi_display_set_hbm(struct device *dev,struct device_attribute *attr,const char *buf,size_t len)
 {
 	if ((!panel_init_judge) ||  (!backlight_val)) {
-		pr_err("hyper: con't set hbm\n");
+		pr_debug("%s: panel not ready for hbm\n", __func__);
 		return -EINVAL;
 	}
 	sscanf(buf, "%d", &hbm_mode) ;
@@ -5233,7 +5230,6 @@ static int dsi_display_feature_create_sysfs(struct dsi_display *display){
                 pr_err("%s failed \n",__func__);
                 return -ENOMEM;
         }
-        pr_info("hyper:%s success\n",__func__);
         return ret;
 }
 
@@ -5303,45 +5299,45 @@ static ssize_t dsi_display_get_whitepoint(struct device *dev,
 
 	display = whitep_display;
 	if (!display) {
-			pr_err("hyper Invalid display\n");
+			pr_err("%s: invalid display\n", __func__);
 			return -EINVAL;
 	}
 
 	if (display->tx_cmd_buf == NULL) {
 		rc = dsi_host_alloc_cmd_tx_buffer(display);
 		if (rc) {
-			pr_err("hyper failed to allocate cmd tx buffer memory\n");
+			pr_err("%s: failed to allocate cmd tx buffer memory\n", __func__);
 			goto done;
 		}
 	}
 
 	rc = dsi_display_cmd_engine_enable(display);
 	if (rc) {
-		pr_err("hyper cmd engine enable failed\n");
+		pr_err("%s: cmd engine enable failed\n", __func__);
 		return -EPERM;
 	}
 
 	ctrl = &display->ctrl[display->cmd_master_idx];
 
 	if((strstr(g_lcd_id, "ft8719")!= NULL)) {
-		pr_err("hyper whitepoint  ft8719\n");
+		pr_debug("%s: ft8719\n", __func__);
 		rc = dsi_display_write_reg_page(ctrl, 0x00, 0x50, buf, sizeof(buf));
 		rc = dsi_display_read_reg(ctrl, 0xf4, 0, buf, sizeof(buf));
 	} else {
-		pr_err("hyper whitepoint  td4330\n");
+		pr_debug("%s: td4330\n", __func__);
 		rc = dsi_display_write_reg_page(ctrl, 0xff, 0x10, buf, sizeof(buf));
 		rc = dsi_display_read_reg(ctrl, 0xa1, 0, buf, sizeof(buf));
 	}
 
 	if (rc <= 0) {
-		pr_err("hyper get whitepoint failed rc=%d\n", rc);
+		pr_err("%s: read failed rc=%d\n", __func__, rc);
 		goto exit;
 	}
 	if(buf[0] == 0)
 		is_already_read = false;
 	else
 		is_already_read = true;
-	pr_err("hyper val0=%d,val1=%d\n",buf[0],buf[1]);
+	pr_debug("%s: %d %d\n", __func__, buf[0], buf[1]);
 	whitep_display_para.white_point_x = buf[0] + X_coordinate;
 	whitep_display_para.white_point_y = buf[1] + Y_coordinate;
 
@@ -5394,30 +5390,29 @@ static int dsi_display_whitepoint_create_sysfs(void){
         }
         ret=sysfs_create_file(msm_whitepoint,&dev_attr_dsi_whitepoint.attr);
         if(ret){
-                pr_err("hyper:%s failed \n",__func__);
+                pr_err("%s: sysfs_create_file failed\n", __func__);
                 kobject_del(msm_whitepoint);
                 return ret;
         }
 		ret=sysfs_create_file(msm_whitepoint,&dev_attr_dsi_rpoint.attr);
         if(ret){
-                pr_err("hyper:%s failed \n",__func__);
+                pr_err("%s: sysfs_create_file failed\n", __func__);
                 kobject_del(msm_whitepoint);
                 return ret;
         }
 		ret=sysfs_create_file(msm_whitepoint,&dev_attr_dsi_gpoint.attr);
         if(ret){
-                pr_err("hyper:%s failed \n",__func__);
+                pr_err("%s: sysfs_create_file failed\n", __func__);
                 kobject_del(msm_whitepoint);
                 return ret;
         }
 		ret=sysfs_create_file(msm_whitepoint,&dev_attr_dsi_bpoint.attr);
         if(ret){
-                pr_err("hyper:%s failed \n",__func__);
+                pr_err("%s: sysfs_create_file failed\n", __func__);
                 kobject_del(msm_whitepoint);
                 return ret;
         }
 		dsi_display_get_point_init();
-        pr_info("hyper:%s success\n",__func__);
         return ret;
 }
 

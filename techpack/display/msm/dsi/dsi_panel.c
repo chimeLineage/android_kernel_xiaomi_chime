@@ -368,8 +368,6 @@ static int dsi_panel_reset(struct dsi_panel *panel)
 	struct dsi_panel_reset_config *r_config = &panel->reset_config;
 	int i;
 
-	printk("kook: dsi_panel_reset\n");
-	printk("%d %s chenwenmin r_config->reset_gpio=%d\n", __LINE__, __func__, r_config->reset_gpio);
 	//return 0;
 	if (gpio_is_valid(panel->reset_config.disp_en_gpio)) {
 		rc = gpio_direction_output(panel->reset_config.disp_en_gpio, 1);
@@ -392,7 +390,6 @@ static int dsi_panel_reset(struct dsi_panel *panel)
 		gpio_set_value(r_config->reset_gpio,
 			       r_config->sequence[i].level);
 
-		printk("kook: reset value=%d, delay_time=%d", r_config->sequence[i].level, r_config->sequence[i].sleep_ms);
 		if (r_config->sequence[i].sleep_ms)
 			usleep_range(r_config->sequence[i].sleep_ms * 1000,
 				(r_config->sequence[i].sleep_ms * 1000) + 100);
@@ -507,7 +504,7 @@ static int dsi_panel_power_off(struct dsi_panel *panel)
 
 
 	if (gpio_is_valid(panel->reset_config.reset_gpio))
-		gpio_set_value(panel->reset_config.reset_gpio, 1);//set high, mod by chenwenmin
+		gpio_set_value(panel->reset_config.reset_gpio, 1);
 
 	if (gpio_is_valid(panel->reset_config.reset_gpio) &&
 					!panel->reset_gpio_always_on)
@@ -2274,7 +2271,7 @@ static int dsi_panel_parse_gpios(struct dsi_panel *panel)
 
 	panel->reset_config.reset_gpio = utils->get_named_gpio(utils->data,
 					      reset_gpio_name, 0);
-	DSI_ERR("kook: [%s], gpio=%d\n", panel->name, panel->reset_config.reset_gpio);
+	DSI_DEBUG("[%s] reset gpio=%d\n", panel->name, panel->reset_config.reset_gpio);
 	if (!gpio_is_valid(panel->reset_config.reset_gpio) &&
 		!panel->host_config.ext_bridge_mode) {
 		rc = panel->reset_config.reset_gpio;
@@ -4289,9 +4286,9 @@ int dsi_panel_set_feature(struct dsi_panel *panel,enum dsi_cmd_set_type type)
 	return -EINVAL;
 	}
 
-	pr_info("hyper:%s panel_init_judge=%d type=%d,backlight_val = %d\n",__func__,panel_init_judge,type,backlight_val);
+	pr_debug("%s: panel_init_judge=%d type=%d backlight=%d\n", __func__, panel_init_judge, type, backlight_val);
 	if ((!panel_init_judge) ||  (!backlight_val)) {
-		pr_err("hyper: con't set cmds type=%d\n",type);
+		pr_debug("%s: panel not ready for cmds type=%d\n", __func__, type);
 		return -EINVAL;
 	}
 	mutex_lock(&panel->panel_lock);
