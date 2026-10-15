@@ -168,7 +168,7 @@ int lcd_bl_set_led_brightness(int value)//for led1 led2 on
 {
 	int sgm_value = 0;
 	if (value < 0) {
-		printk("%d %s chenwenmin invalid value=%d\n", __LINE__, __func__, value);
+		pr_warn("%s: invalid brightness %d\n", __func__, value);
 		return 0;
 	}
 	if(main_bl){
@@ -209,23 +209,20 @@ int sgm_hbm_set(enum backlight_hbm_mode hbm_mode)
 	case HBM_MODE_DEFAULT://21.8mA
 		lcd_bl_write_byte(0x1A, 3570 & 0xFF);// lsb
 		lcd_bl_write_byte(0x19, (3570 >> 4) & 0xFF);// msb
-		pr_err("[bkl] hyperThis is hbm mode 1\n");
 		break;
 	case HBM_MODE_LEVEL1://23.5mA
 		lcd_bl_write_byte(0x1A, 3849 & 0xFF);// lsb
 		lcd_bl_write_byte(0x19, (3849 >> 4) & 0xFF);// msb
-		pr_err("[bkl] hyperThis is hbm mode 2\n");
 		break;
 	case HBM_MODE_LEVEL2://25mA
 		lcd_bl_write_byte(0x1A, 4095 & 0xFF);// lsb
 		lcd_bl_write_byte(0x19, (4095 >> 4) & 0xFF);// msb
-		pr_err("[bkl] hyperThis is hbm mode 3\n");
 		break;
 	default:
-		pr_err("hyper This isn't hbm mode\n");
+		pr_debug("%s: unknown hbm mode %d\n", __func__, hbm_mode);
 		break;
 	 }
-	pr_err("[bkl] hyper %s hbm_mode=%d\n", __func__, hbm_mode);
+	pr_debug("%s: hbm_mode=%d\n", __func__, hbm_mode);
 	return 0;
 }
 
@@ -238,23 +235,20 @@ int lm_hbm_set(enum backlight_hbm_mode hbm_mode)
 	case HBM_MODE_DEFAULT://21.8mA
 		lcd_bl_write_byte(0x18, 1801 & 0x07);// lsb
 		lcd_bl_write_byte(0x19, (1801 >> 3) & 0xFF);// msb
-		pr_err("[bkl] hyper This is lm hbm mode 1\n");
 		break;
 	case HBM_MODE_LEVEL1://23.5mA
 		lcd_bl_write_byte(0x18, 1924 & 0xFF);// lsb
 		lcd_bl_write_byte(0x19, (1924 >> 3) & 0xFF);// msb
-		pr_err("[bkl] hyperThis is lm hbm mode 2\n");
 		break;
 	case HBM_MODE_LEVEL2://25mA
 		lcd_bl_write_byte(0x18, 2047 & 0xFF);// lsb
 		lcd_bl_write_byte(0x19, (2047 >> 3) & 0xFF);// msb
-		pr_err("[bkl] hyperThis is lm hbm mode 3\n");
 		break;
 	default:
-		pr_err("hyper This isn't hbm mode\n");
+		pr_debug("%s: unknown hbm mode %d\n", __func__, hbm_mode);
 		break;
 	 }
-	pr_err("[bkl] hyper %s lm hbm_mode=%d\n", __func__, hbm_mode);
+	pr_debug("%s: hbm_mode=%d\n", __func__, hbm_mode);
 	return 0;
 }
 
@@ -312,11 +306,11 @@ static int lcd_bl_i2c_probe(struct i2c_client *client, const struct i2c_device_i
 	lcd_bl_i2c_client = client;
 
 	if(main_bl){
-		pr_err("hyper backlight ic is sgm37603 !\n");
+		dev_info(&client->dev, "backlight IC: SGM37603A\n");
 		ret = lcd_bl_write_byte(0x10, 0x07);
 		//ret = lcd_bl_write_byte(0x11, 0x45);
 	}else{
-		pr_err("hyper backlight ic is ti_lm36823 !\n");
+		dev_info(&client->dev, "backlight IC: LM36923\n");
 		ret = lcd_bl_write_byte(0x10, 0x07);
 		//ret = lcd_bl_write_byte(0x11, 0xF5);
 	}
