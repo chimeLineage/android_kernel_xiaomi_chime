@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * The citrus (POCO M3) macro camera, copied from citrus-camera-sensor-idp.dtsi.
+ * The citrus (POCO M3) macro camera, copied from the citrus-only camera dtsi
+ * that the unused citrus overlay carried (see the git history).
  * The kernel builds the lime camera tree for every chime variant, and the
  * citrus macro uses other clock, reset and power pins, so it never answered.
  * These nodes probe only when the bootloader says the SKU is citrus; the lime

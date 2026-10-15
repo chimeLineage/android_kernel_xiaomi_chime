@@ -3,10 +3,8 @@
 # building them would leave the pick to the bootloader.
 ifeq ($(CONFIG_BOARD_XIAOMI_SM6115),y)
 ifeq ($(CONFIG_BUILD_ARM64_DT_OVERLAY),y)
-dtbo-$(CONFIG_BOARD_CITRUS) += citrus-bengal-idp-overlay.dtbo
 dtbo-$(CONFIG_BOARD_LIME) += lime-bengal-idp-overlay.dtbo
 
-citrus-bengal-idp-overlay.dtbo-base := bengal.dtb
 lime-bengal-idp-overlay.dtbo-base := bengal.dtb
 else
 dtb-y += bengal-idp.dtb
