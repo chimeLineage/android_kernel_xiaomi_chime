@@ -76,8 +76,10 @@ int palm_flag;
 
 extern int32_t fts_extra_proc_init(void);
 extern int32_t fts_extra_proc_deinit(void);
+#if FTS_TEST_EN
 extern	int	fts_tp_data_dump_proc_init(void);
 extern	void	fts_tp_data_dump_proc_exit(void);
+#endif
 /*****************************************************************************
 * Static function prototypes
 *****************************************************************************/
@@ -1757,12 +1759,6 @@ static int fts_ts_probe_entry(struct fts_ts_data *ts_data)
 		FTS_ERROR("create sysfs node fail");
 	}
 
-#if	FTS_TP_SELFTEST
-	ret = fts_tp_selftest_proc();
-	if (ret) {
-		FTS_ERROR("Unable to create tp_selftest_proc proc: %d", ret);
-	}
-#endif
 #if FTS_POINT_REPORT_CHECK_EN
 	ret = fts_point_report_check_init(ts_data);
 	if (ret) {
@@ -1774,11 +1770,13 @@ static int fts_ts_probe_entry(struct fts_ts_data *ts_data)
 		FTS_ERROR("fts extra proc init failed. ret=%d\n", ret);
 		goto err_fts_extra_proc_init_failed;
 	}
+#if FTS_TEST_EN
 	ret = fts_tp_data_dump_proc_init();
 	if (ret != 0) {
 		FTS_ERROR("fts extra proc tp data dump failed. ret=%d\n", ret);
 		goto err_fts_tp_data_dump_proc_init_failed;
 	}
+#endif
 	ret = fts_ex_mode_init(ts_data);
 	if (ret) {
 		FTS_ERROR("init glove/cover/charger fail");
@@ -1899,10 +1897,12 @@ err_lockdown_proc_init_failed:
 	FTS_FUNC_EXIT();
 	return ret;
 
+#if FTS_TEST_EN
 err_fts_tp_data_dump_proc_init_failed:
 	fts_tp_data_dump_proc_exit();
 	FTS_FUNC_EXIT();
 	return ret;
+#endif
 }
 
 static int fts_ts_remove_entry(struct fts_ts_data *ts_data)

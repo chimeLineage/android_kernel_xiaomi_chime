@@ -203,7 +203,7 @@
  * Production test enable
  * 1: enable, 0:disable(default)
  */
-#define FTS_TEST_EN							 1
+#define FTS_TEST_EN							 0
 
 /*
  * Pinctrl enable
@@ -236,7 +236,6 @@
  */
 #define FTS_GET_MODULE_NUM					  0
 
-#define	FTS_TP_SELFTEST	0
 /*
  * module_id: mean vendor_id generally, also maybe gpio or lcm_id...
  * If means vendor_id, the FTS_MODULE_ID = PANEL_ID << 8 + VENDOR_ID
