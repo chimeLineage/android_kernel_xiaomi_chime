@@ -29,7 +29,6 @@
  * GLobal Variable
  *****************************************************************************/
 static struct i2c_client *lcd_bl_i2c_client;
-static DEFINE_MUTEX(read_lock);
 /*****************************************************************************
  * Function Prototype
  *****************************************************************************/
@@ -60,43 +59,6 @@ static int lcd_bl_write_byte(unsigned char addr, unsigned char value)
     return ret;
 }
 
-static int lcd_bl_read_byte(u8 regnum)
-{
-	u8 buffer[1], reg_value[1];
-	int res = 0;
-
-	if (NULL == lcd_bl_i2c_client) {
-		LCD_BL_PRINT("[LCD][BL] lcd_bl_i2c_client is null!!\n");
-		return -EINVAL;
-	}
-
-	mutex_lock(&read_lock);
-
-	buffer[0] = regnum;
-	res = i2c_master_send(lcd_bl_i2c_client, buffer, 0x1);
-	if (res <= 0)	{
-	  mutex_unlock(&read_lock);
-	  LCD_BL_PRINT("read reg send res = %d\n", res);
-	  return res;
-	}
-	res = i2c_master_recv(lcd_bl_i2c_client, reg_value, 0x1);
-	if (res <= 0) {
-	  mutex_unlock(&read_lock);
-	  LCD_BL_PRINT("read reg recv res = %d\n", res);
-	  return res;
-	}
-	mutex_unlock(&read_lock);
-
-	return reg_value[0];
-}
-
-void lcd_bl_dump_reg(void)
-{
-	LCD_BL_PRINT("[LCD][BL] dump led enable reg:0x10 val:0x%x\n", lcd_bl_read_byte(0x10));
-	LCD_BL_PRINT("[LCD][BL] dump mode reg:0x11 val:0x%x\n", lcd_bl_read_byte(0x11));
-	LCD_BL_PRINT("[LCD][BL] dump reg:0x1F val:0x%x\n", lcd_bl_read_byte(0x1F));
-}
-
 static bool main_bl = false;
 static int __init get_main_bl(char *str)
 {
@@ -108,61 +70,6 @@ static int __init get_main_bl(char *str)
 }
 
 early_param("msm_drm.dsi_display0", get_main_bl);
-
-int lcd_bl_set_mode(enum bl_mode mode)
-{
-    int value;
-
-	value = lcd_bl_read_byte(BL_CONTROL_MODE_ADDRESS);
-	LCD_BL_PRINT("[LCD][BL]bl mode value +++ = 0x%x\n", value);
-
-	switch (mode) {
-	case BL_BRIGHTNESS_REGISTER:
-		LCD_BL_PRINT("[LCD][BL] BL_BRIGHTNESS_REGISTER mode\n");
-		value = value&(~BL_CONTROL_MODE_BIT6)&(~BL_CONTROL_MODE_BIT5);
-		lcd_bl_write_byte(BL_CONTROL_MODE_ADDRESS, value);
-		break;
-
-	case BL_PWM_DUTY_CYCLE:
-		LCD_BL_PRINT("[LCD][BL] BL_PWM_DUTY_CYCLE mode\n");
-		//lcd_bl_write_byte(BL_CONTROL_MODE_ADDRESS, reg_value);
-		break;
-
-	case BL_REGISTER_PWM_COMBINED:
-		LCD_BL_PRINT("[LCD][BL] BL_REGISTER_PWM_COMBINED mode\n");
-		//lcd_bl_write_byte(BL_CONTROL_MODE_ADDRESS, reg_value);
-		break;
-
-	default:
-		LCD_BL_PRINT("[LCD][BL] unknown mode\n");
-		break;
-	}
-
-	value = lcd_bl_read_byte(0x11);
-	LCD_BL_PRINT("[LCD][BL]bl mode value --- = 0x%x\n", value);
-
-    return 0;
-}
-
-EXPORT_SYMBOL(lcd_bl_set_mode);
-
-int lcd_bl_set_led_enable(void)//for led1 led2 on
-{
-    int value;
-
-	value = lcd_bl_read_byte(BL_LED_ENABLE_ADDRESS);
-	LCD_BL_PRINT("[LCD][BL]bl led enable value +++ = 0x%x\n", value);
-
-	value = (value&(~BL_LED_ENABLE_BIT3))|BL_LED_ENABLE_BIT2|BL_LED_ENABLE_BIT1;
-	lcd_bl_write_byte(BL_LED_ENABLE_ADDRESS, value);
-
-	value = lcd_bl_read_byte(BL_LED_ENABLE_ADDRESS);
-	LCD_BL_PRINT("[LCD][BL]bl led enable value --- = 0x%x\n", value);
-
-    return 0;
-}
-
-EXPORT_SYMBOL(lcd_bl_set_led_enable);
 
 int lcd_bl_set_led_brightness(int value)//for led1 led2 on
 {
