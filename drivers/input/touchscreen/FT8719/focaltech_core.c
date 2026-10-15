@@ -53,7 +53,6 @@
 #define FTS_SUSPEND_LEVEL 1	 /* Early-suspend level */
 #endif
 #include "focaltech_core.h"
-#include <linux/hqsysfs.h>
 #include <linux/spi/spi-geni-qcom.h>
 /*****************************************************************************
 * Private constant and macro definitions using #define

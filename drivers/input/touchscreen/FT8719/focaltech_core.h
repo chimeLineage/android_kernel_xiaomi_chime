@@ -63,7 +63,6 @@
 #include <linux/kthread.h>
 #include <linux/dma-mapping.h>
 #include "focaltech_common.h"
-#include <linux/hqsysfs.h>
 
 /*****************************************************************************
 * Private constant and macro definitions using #define
@@ -300,7 +299,6 @@ int fts_ex_mode_recovery(struct fts_ts_data *ts_data);
 void fts_irq_disable(void);
 void fts_irq_enable(void);
 #define FTS_VENDOR_INFO                     "[Vendor]Ebbg(TP) + Ebbg(LCD), [TP-IC]FT8719, [FW]Ver"
-#define HQ_CTP_HWINFO_REGISTER              1
 int ctp_hw_info(struct fts_ts_data *ts_data);
 extern int fts_fwupg_get_ver_in_tp(struct fts_ts_data *ts_data, u8 *ver);
 extern bool fts_fwupg_check_fw_valid(struct fts_ts_data *ts_data);

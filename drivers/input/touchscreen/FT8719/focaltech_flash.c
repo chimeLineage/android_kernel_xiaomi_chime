@@ -35,7 +35,6 @@
 *****************************************************************************/
 #include "focaltech_core.h"
 #include "focaltech_flash.h"
-//#include "linux/hqsysfs.h"
 /*****************************************************************************
 * Private constant and macro definitions using #define
 *****************************************************************************/
@@ -674,12 +673,10 @@ static int fts_fw_write_start(const u8 *buf, u32 len, bool need_reset)
 
 	upg->ts_data->fw_is_running = true;
 	FTS_INFO("fw download successfully");
-#if HQ_CTP_HWINFO_REGISTER
 	ret = ctp_hw_info(fts_data);
 	if (ret) {
 		FTS_ERROR("Unable to register ctp_hw_info: %d", ret);
 	}
-#endif
 	return 0;
 }
 
@@ -1156,7 +1153,6 @@ static void fts_fwupg_work(struct work_struct *work)
 	FTS_INFO("read FW version:0x%02x", fw_version);
 
 	snprintf(tp_version_info, sizeof(tp_version_info), "[Vendor]Huaxing, [TP-IC]:ft8719, [FW]0x%x", fw_version);
-	//hq_regiser_hw_info(HWID_CTP, tp_version_info);
 	}
 }
 
