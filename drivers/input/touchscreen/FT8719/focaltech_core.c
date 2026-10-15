@@ -1723,7 +1723,6 @@ static int fts_ts_probe_entry(struct fts_ts_data *ts_data)
 		goto err_power_init;
 	}
 #endif
-	printk("%d %s wo shi miaozhichao\n", __LINE__, __func__);
 #if FTS_GESTURE_EN
    //---config regulator---
     ret = fts_ts_get_regulator(true);
@@ -1740,7 +1739,6 @@ static int fts_ts_probe_entry(struct fts_ts_data *ts_data)
 #endif
 
 #if (!FTS_CHIP_IDC)
-	printk("%d %s wo shi miaozhichao\n", __LINE__, __func__);
 	fts_reset_proc(200);
 #endif
 	ret = fts_get_ic_information(ts_data);
