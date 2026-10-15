@@ -35,13 +35,11 @@ static int sar_parse_dt(struct device *dev)
 	struct device_node *np = dev->of_node;
 
 	sar_int_gpio = of_get_named_gpio(np, "vituralsar,irq-gpio", 0);
-	if (sar_int_gpio == 41) {
-		printk("parse irq gpio correctly\n ");
+	if (sar_int_gpio == 41)
 		return 0;
-	} else {
-		printk("parse irq gpio incorrectly\n ");
-		return -ENOMEM;
-	}
+
+	pr_err("SAR: unexpected irq gpio %d\n", sar_int_gpio);
+	return -ENOMEM;
 }
 
 int input_data = -1;
@@ -57,13 +55,11 @@ static irqreturn_t sar_irq_handler(int irq, void *dev_id)
 
 	input_report_key(sdata->input_dev, gpio_key.code, 1);
 	input_report_key(sdata->input_dev, gpio_key.code, 0);
-	printk("input_report_key ,status :%d\n", input_data);
 	input_sync(sdata->input_dev);
 
 	spin_unlock_irqrestore(&sdata->irq_lock, irqflags);
 	//sar_irq_enable(sdata);
 
-	printk("gpio_get_value : %d\n", input_data);
 
 	return IRQ_HANDLED;
 }
@@ -201,7 +197,7 @@ static int virtualsar_probe (struct i2c_client *client, const struct i2c_device_
 
 	/* Make sure probe was called on a compatible device */
 	if (!of_match_device(virtualsar_dt_match, &client->dev)) {
-		dev_err(&client->dev, "FUSB  %s - Error: Device tree mismatch!\n", __func__);
+		dev_err(&client->dev, "SAR %s - Error: Device tree mismatch!\n", __func__);
 		return -EINVAL;
 	}
 	pr_debug("SAR  %s - Device tree matched!\n", __func__);
@@ -214,8 +210,6 @@ static int virtualsar_probe (struct i2c_client *client, const struct i2c_device_
 	//parse dt for irq
 	if (client->dev.of_node) {
 		ret = sar_parse_dt(&client->dev);
-		if (!ret)
-			printk("sar_parse_dt success\n");
 	}
 	//set irq Trigger mode
 	sdata->int_trigger_type = SAR_INT_TRIGGER;
@@ -251,11 +245,10 @@ static int virtualsar_probe (struct i2c_client *client, const struct i2c_device_
 	__set_bit(EV_REP, sdata->input_dev->evbit);
 
 	//enable irq
-	printk("after sar_irq_enable,probe end \n");
 
 	gpio_status = proc_create(GOIP_STATUS, 0644, NULL, &gpio_status_ops);
 	if (gpio_status == NULL) {
-		printk("tpd, create_proc_entry gpio_status_ops failed\n");
+		pr_err("SAR: create_proc_entry gpio_status_ops failed\n");
 	}
 
 	return 0;
@@ -268,7 +261,6 @@ static int __init virtualsar_init(void)
 	pr_debug("SAR  %s - Start driver initialization...\n", __func__);
 
 	ret = i2c_add_driver(&virtualsar_driver);
-	printk("ret : %d\n", ret);
 	return ret;
 }
 
