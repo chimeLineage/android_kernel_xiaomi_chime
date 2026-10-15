@@ -2057,7 +2057,6 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 #ifdef __DRM_PANEL_H__
 	ts->drm_notif.notifier_call = nvt_drm_notifier_callback;
 	//ret = msm_drm_register_client(&ts->drm_notif);
-	NVT_LOG("chenwenmin  \n");
 	if (active_panel) {
 		//NVT_ERR("---active_panel=%s", active_panel);
 		ret = drm_panel_notifier_register(active_panel, &ts->drm_notif);
@@ -2123,7 +2122,6 @@ err_get_regulator:
 err_alloc_event_wq_failed:
 #if defined(CONFIG_FB) || defined(CONFIG_DRM)
 #ifdef __DRM_PANEL_H__
-	NVT_LOG("chenwenmin  \n");
 	if (active_panel) {
 		if (drm_panel_notifier_unregister(active_panel, &ts->drm_notif))
 			NVT_ERR("Error occurred while unregistering drm_notifier.\n");
@@ -2226,7 +2224,6 @@ static int32_t nvt_ts_remove(struct spi_device *client)
 
 #if defined(CONFIG_FB) || defined(CONFIG_DRM)
 #ifdef __DRM_PANEL_H__
-	NVT_LOG("chenwenmin  \n");
 	if (active_panel) {
 		if (drm_panel_notifier_unregister(active_panel, &ts->drm_notif))
 			NVT_ERR("Error occurred while unregistering drm_notifier.\n");
@@ -2307,7 +2304,6 @@ static void nvt_ts_shutdown(struct spi_device *client)
 
 #if defined(CONFIG_FB) || defined(CONFIG_DRM)
 #ifdef __DRM_PANEL_H__
-	NVT_LOG("chenwenmin  \n");
 	if (active_panel) {
 		if (drm_panel_notifier_unregister(active_panel, &ts->drm_notif))
 			NVT_ERR("Error occurred while unregistering drm_notifier.\n");
@@ -2505,40 +2501,23 @@ static int check_dt(struct device_node *np)
 	int count = 0;
 	struct device_node *node = NULL;
 	struct drm_panel *panel = NULL;
-//	int itrycount = 0;
 
-	NVT_LOG("chenwenmin  \n");
 
 	count = of_count_phandle_with_args(np, "panel", NULL);
-	NVT_LOG("chenwenmin  panel count=%d\n", count);
 	if (count <= 0) {
-		NVT_LOG("chenwenmin  panel count=%d\n", count);
 		return -ENODEV;
 	}
 
 	for (i = 0; i < count; i++) {
 		node = of_parse_phandle(np, "panel", i);
-		NVT_LOG("chenwenmin node=%p name=%s\n", node, node->name);
 		panel = of_drm_find_panel(node);
 		of_node_put(node);
-		NVT_LOG("chenwenmin IS_ERR(panel)=%d \n", IS_ERR(panel));
-		NVT_LOG("chenwenmin panel=%p \n", panel);
 		if (!IS_ERR(panel)) {
-			NVT_LOG("chenwenmin  find drm_panel successfully\n");
 			active_panel = panel;
 			return 0;
 		}
-/*
-		itrycount++;
-		if (itrycount < 20) {
-			NVT_LOG("chenwenmin itrycount=%d \n", itrycount);
-			i = -1;
-			msleep(500);
-			continue;
-		}
-*/
 	}
-        NVT_LOG("chenwenmin no find drm_panel");
+	NVT_LOG("no drm_panel found\n");
 	return -ENODEV;
 }
 
@@ -2555,25 +2534,18 @@ static int nvt_drm_notifier_callback(struct notifier_block *self, unsigned long 
 		return 0;
 */
 	if (!evdata) {
-		NVT_LOG("chenwenmin  invalid evdata=%p\n", evdata);
 		return 0;
 	}
 
 	if (evdata->data && ts) {
 		blank = evdata->data;
 		if (event == DRM_PANEL_EARLY_EVENT_BLANK) {
-			NVT_LOG("chenwenmin  DRM_PANEL_EARLY_EVENT_BLANK=%d\n", DRM_PANEL_EARLY_EVENT_BLANK);
 			if (*blank == DRM_PANEL_BLANK_POWERDOWN) {
-				NVT_LOG("chenwenmin  DRM_PANEL_BLANK_POWERDOWN=%d\n", DRM_PANEL_BLANK_POWERDOWN);
-				NVT_LOG("chenwenmin tp suspend event=%lu, *blank=%d\n", event, *blank);
 				flush_workqueue(ts->event_wq);
 				nvt_ts_suspend(&ts->client->dev);
 			}
 		} else if (event == DRM_PANEL_EVENT_BLANK) {
-			NVT_LOG("chenwenmin  DRM_PANEL_EVENT_BLANK=%d\n", DRM_PANEL_EVENT_BLANK);
 			if (*blank == DRM_PANEL_BLANK_UNBLANK) {
-				NVT_LOG("chenwenmin  DRM_PANEL_BLANK_UNBLANK=%d\n", DRM_PANEL_BLANK_UNBLANK);
-				NVT_LOG("chenwenmin tp resume event=%lu, *blank=%d\n", event, *blank);
 				//nvt_ts_resume(&ts->client->dev);
 				flush_workqueue(ts->event_wq);
 				queue_work(ts->event_wq, &ts->resume_work);

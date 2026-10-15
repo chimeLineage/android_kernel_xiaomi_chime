@@ -907,7 +907,6 @@ int32_t nvt_set_er_range_switch(uint8_t er_range_switch)
 
 	//---set xdata index to EVENT BUF ADDR---
 	ret = nvt_set_page(ts->mmap->EVENT_BUF_ADDR | EVENT_MAP_HOST_CMD);
-	NVT_LOG("hyper ret = %d\n", ret);
 	if (ret < 0) {
 		NVT_LOG("Set event buffer index fail!\n");
 		goto nvt_set_er_range_switch_out;
@@ -917,7 +916,6 @@ int32_t nvt_set_er_range_switch(uint8_t er_range_switch)
 	buf[1] = 0x72;
 	buf[2] = er_range_switch;
 	ret = CTP_SPI_WRITE(ts->client, buf, 3);
-	NVT_LOG("hyper ret = %d\n", ret);
 	if (ret < 0) {
 		NVT_LOG("Write er range switch command fail!\n");
 		goto nvt_set_er_range_switch_out;
