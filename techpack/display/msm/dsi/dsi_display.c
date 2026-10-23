@@ -594,6 +594,20 @@ static bool dsi_display_validate_reg_read(struct dsi_panel *panel)
 		group += len;
 	}
 
+	/* every byte the panel answered, against the first expected group */
+	{
+		char got[64], want[64];
+		int n = 0, m = 0;
+
+		for (i = 0; i < len; i++) {
+			n += scnprintf(got + n, sizeof(got) - n, " %02x",
+					config->return_buf[i]);
+			m += scnprintf(want + m, sizeof(want) - m, " %02x",
+					config->status_value[i] & 0xff);
+		}
+		DRM_ERROR("status read:%s, expected:%s\n", got, want);
+	}
+
 	return false;
 }
 
