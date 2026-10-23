@@ -194,6 +194,8 @@ int fts_set_reset(struct fts_ts_data *ts_data, int value)
 int fts_reset_proc(struct fts_ts_data *ts_data, int force, int hdelayms)
 {
     if (force || (!ts_data->fw_loading)) {
+        /* an in-cell chip resets its display part too: leave the trace */
+        FTS_INFO("tp reset from %pS", __builtin_return_address(0));
         fts_set_reset(ts_data, 0);
         fts_msleep(2);
         fts_set_reset(ts_data, 1);
