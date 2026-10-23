@@ -40,10 +40,25 @@
 			qcom,supply-post-on-sleep = <20>;
 		};
 
+		/*
+		 * LCD bias (LCDB ldo/ncp, AVDD/AVEE of the in-cell panel). The
+		 * regulator core takes the min of this range, so the min is the
+		 * voltage the panel runs at; the bootloader runs it at 5.5 V.
+		 * At the reference 4.6 V the ft8719 turned its display off
+		 * (0x0A read 0x08, display off and sleep in, with TE still set)
+		 * on heavy screens, a banking app's login with the keyboard
+		 * open: a PANEL_DEAD every 5 s until the screen changed.
+		 * Measured on 2026-10-23: 4.6 V falls, 4.7 / 4.8 / 5.0 / 5.5 V
+		 * hold, and back at 4.6 V it falls again. Below 4.95 V the LCDB
+		 * moves in 100 mV steps, so 4.7 V is the first step that holds;
+		 * 4.8 V keeps one step of margin (DraVee's choice over 5.0 and
+		 * 5.5 V). The cost of 5.5 V over 4.7 V stayed below the noise
+		 * of a battery current measurement.
+		 */
 		qcom,panel-supply-entry@1 {
 			reg = <1>;
 			qcom,supply-name = "lab";
-			qcom,supply-min-voltage = <4600000>;
+			qcom,supply-min-voltage = <4800000>;
 			qcom,supply-max-voltage = <6000000>;
 			qcom,supply-enable-load = <100000>;
 			qcom,supply-disable-load = <100>;
@@ -52,7 +67,7 @@
 		qcom,panel-supply-entry@2 {
 			reg = <2>;
 			qcom,supply-name = "ibb";
-			qcom,supply-min-voltage = <4600000>;
+			qcom,supply-min-voltage = <4800000>;
 			qcom,supply-max-voltage = <6000000>;
 			qcom,supply-enable-load = <100000>;
 			qcom,supply-disable-load = <100>;
