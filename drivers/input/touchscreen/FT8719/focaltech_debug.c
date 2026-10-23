@@ -909,7 +909,7 @@ int fts_fwdbg_init(struct fts_ts_data *ts_data)
     mutex_init(&dbg->q.mutexq);
     init_waitqueue_head(&dbg->frame_waitq);
 
-    dbg->proc_fwdbg = proc_create_data("fts_fwdbg", 0777, NULL, &fts_fwdbg_fops, dbg);
+    dbg->proc_fwdbg = proc_create_data("fts_fwdbg", 0600, NULL, &fts_fwdbg_fops, dbg);
     if (NULL == dbg->proc_fwdbg) {
         FTS_ERROR("create proc_fwdbg entry failed");
     }

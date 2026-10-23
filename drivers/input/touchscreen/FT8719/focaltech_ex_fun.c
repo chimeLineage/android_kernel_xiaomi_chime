@@ -440,13 +440,13 @@ static const struct file_operations fts_procta_fops = {
 int fts_create_apk_debug_channel(struct fts_ts_data *ts_data)
 {
     struct ftxxxx_proc *proc = &ts_data->proc;
-    proc->proc_entry = proc_create_data(PROC_NAME, 0777, NULL, &fts_proc_fops, ts_data);
+    proc->proc_entry = proc_create_data(PROC_NAME, 0600, NULL, &fts_proc_fops, ts_data);
     if (NULL == proc->proc_entry) {
         FTS_ERROR("create proc entry fail");
         return -ENOMEM;
     }
 
-    ts_data->proc_ta.proc_entry = proc_create_data("fts_ta", 0777, NULL, \
+    ts_data->proc_ta.proc_entry = proc_create_data("fts_ta", 0600, NULL, \
                                   &fts_procta_fops, ts_data);
     if (!ts_data->proc_ta.proc_entry) {
         FTS_ERROR("create proc_ta entry fail");
