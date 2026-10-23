@@ -3184,6 +3184,45 @@ static void dsi_panel_esd_config_deinit(struct drm_panel_esd_config *esd_config)
 	kfree(esd_config->status_cmd.cmds);
 }
 
+/*
+ * Reads of the status registers per check before the panel counts as dead:
+ * the largest entry of qcom,mdss-dsi-panel-max-error-count, 1 without it.
+ */
+#define DSI_ESD_MAX_ERROR_COUNT_CAP 5
+static void dsi_panel_parse_esd_max_error_count(struct dsi_parser_utils *utils,
+		struct drm_panel_esd_config *esd_config)
+{
+	u32 *counts;
+	int i, n;
+
+	esd_config->max_error_count = 1;
+	n = utils->count_u32_elems(utils->data,
+			"qcom,mdss-dsi-panel-max-error-count");
+	if (n <= 0)
+		return;
+
+	counts = kcalloc(n, sizeof(u32), GFP_KERNEL);
+	if (!counts)
+		return;
+
+	if (!utils->read_u32_array(utils->data,
+			"qcom,mdss-dsi-panel-max-error-count", counts, n)) {
+		for (i = 0; i < n; i++)
+			esd_config->max_error_count =
+				max(esd_config->max_error_count, counts[i]);
+	} else {
+		DRM_ERROR("error reading panel-max-error-count\n");
+	}
+	kfree(counts);
+
+	if (esd_config->max_error_count > DSI_ESD_MAX_ERROR_COUNT_CAP) {
+		DRM_ERROR("panel-max-error-count %u capped to %u\n",
+			esd_config->max_error_count,
+			DSI_ESD_MAX_ERROR_COUNT_CAP);
+		esd_config->max_error_count = DSI_ESD_MAX_ERROR_COUNT_CAP;
+	}
+}
+
 int dsi_panel_parse_esd_reg_read_configs(struct dsi_panel *panel)
 {
 	struct drm_panel_esd_config *esd_config;
@@ -3288,6 +3327,8 @@ int dsi_panel_parse_esd_reg_read_configs(struct dsi_panel *panel)
 		memset(esd_config->status_value, 0,
 				esd_config->groups * status_len);
 	}
+
+	dsi_panel_parse_esd_max_error_count(utils, esd_config);
 
 	return 0;
 

@@ -178,6 +178,7 @@ struct drm_panel_esd_config {
 	u8 *return_buf;
 	u8 *status_buf;
 	u32 groups;
+	u32 max_error_count;
 };
 
 struct dsi_panel {

@@ -813,6 +813,7 @@ exit:
 static int dsi_display_status_reg_read(struct dsi_display *display)
 {
 	int rc = 0, i;
+	u32 try, tries;
 	struct dsi_display_ctrl *m_ctrl, *ctrl;
 
 	DSI_DEBUG(" ++\n");
@@ -833,12 +834,24 @@ static int dsi_display_status_reg_read(struct dsi_display *display)
 		return -EPERM;
 	}
 
-	rc = dsi_display_validate_status(m_ctrl, display->panel);
-	if (rc <= 0) {
-		DSI_ERR("[%s] read status failed on master,rc=%d\n",
-		       display->name, rc);
-		goto exit;
+	/*
+	 * A panel that really stopped answers wrong on every read; read again
+	 * up to the panel's max error count before reporting it dead, and log
+	 * each failed read so a lone wrong answer stays visible.
+	 */
+	tries = max_t(u32, display->panel->esd_config.max_error_count, 1);
+	for (try = 1; try <= tries; try++) {
+		rc = dsi_display_validate_status(m_ctrl, display->panel);
+		if (rc > 0)
+			break;
+		DRM_ERROR("[%s] read status failed on master, try %u of %u, rc=%d\n",
+		       display->name, try, tries, rc);
 	}
+	if (rc <= 0)
+		goto exit;
+	if (try > 1)
+		DRM_ERROR("[%s] status read passed on try %u of %u: panel alive\n",
+		       display->name, try, tries);
 
 	if (!display->panel->sync_broadcast_en)
 		goto exit;
