@@ -147,7 +147,8 @@ void fts_tp_state_recovery(struct fts_ts_data *ts_data)
 
 int fts_reset_proc(int hdelayms)
 {
-	FTS_DEBUG("tp reset");
+	/* an in-cell chip resets its display part too: leave the trace */
+	FTS_INFO("tp reset from %pS", __builtin_return_address(0));
 	gpio_direction_output(fts_data->pdata->reset_gpio, 0);
 	msleep(1);
 	gpio_direction_output(fts_data->pdata->reset_gpio, 1);
