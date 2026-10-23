@@ -18,6 +18,21 @@
 #include "sde_crtc.h"
 #include "sde_rm.h"
 
+/*
+ * ESD status check period without debugfs: 0 keeps STATUS_CHECK_INTERVAL_MS.
+ * A shorter one finds a panel that stopped sooner, and dates it closer.
+ */
+static uint esd_check_interval_ms;
+module_param(esd_check_interval_ms, uint, 0644);
+MODULE_PARM_DESC(esd_check_interval_ms, "ESD status check period in ms, 0 for the default");
+
+static u32 _sde_connector_esd_interval(struct sde_connector *c_conn)
+{
+	if (c_conn->esd_status_interval)
+		return c_conn->esd_status_interval;
+	return READ_ONCE(esd_check_interval_ms) ? : STATUS_CHECK_INTERVAL_MS;
+}
+
 #define BL_NODE_NAME_SIZE 32
 #define HDR10_PLUS_VSIF_TYPE_CODE      0x81
 
@@ -493,13 +508,7 @@ void sde_connector_schedule_status_work(struct drm_connector *connector,
 		if (en) {
 			u32 interval;
 
-			/*
-			 * If debugfs property is not set then take
-			 * default value
-			 */
-			interval = c_conn->esd_status_interval ?
-				c_conn->esd_status_interval :
-					STATUS_CHECK_INTERVAL_MS;
+			interval = _sde_connector_esd_interval(c_conn);
 			/* Schedule ESD status check */
 			schedule_delayed_work(&c_conn->status_work,
 				msecs_to_jiffies(interval));
@@ -2250,9 +2259,7 @@ static void sde_connector_check_status_work(struct work_struct *work)
 		SDE_DEBUG("esd check status success conn_id: %d enc_id: %d\n",
 				conn->base.base.id, conn->encoder->base.id);
 
-		/* If debugfs property is not set then take default value */
-		interval = conn->esd_status_interval ?
-			conn->esd_status_interval : STATUS_CHECK_INTERVAL_MS;
+		interval = _sde_connector_esd_interval(conn);
 		schedule_delayed_work(&conn->status_work,
 			msecs_to_jiffies(interval));
 		return;
