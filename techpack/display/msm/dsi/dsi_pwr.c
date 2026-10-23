@@ -12,6 +12,30 @@
 #include "dsi_defs.h"
 
 /*
+ * Floor for the LCD bias supplies ("lab", "ibb") when the panel powers on,
+ * in uV; 0 keeps the panel's qcom,supply-min-voltage. The bootloader runs the
+ * chime LCDB at 5.5 V, the device tree range lets the kernel pick 4.6 V.
+ */
+static uint dsi_bias_min_uv;
+module_param(dsi_bias_min_uv, uint, 0644);
+MODULE_PARM_DESC(dsi_bias_min_uv, "minimum lab/ibb voltage in uV at panel power on, 0 for the DT value");
+
+static u32 dsi_pwr_min_voltage(struct dsi_vreg *vreg)
+{
+	u32 floor = READ_ONCE(dsi_bias_min_uv);
+
+	if (!floor || (strcmp(vreg->vreg_name, "lab") &&
+		       strcmp(vreg->vreg_name, "ibb")))
+		return vreg->min_voltage;
+	if (floor > vreg->max_voltage) {
+		DRM_ERROR("dsi_bias_min_uv %u above %s max %u, using the max\n",
+			  floor, vreg->vreg_name, vreg->max_voltage);
+		floor = vreg->max_voltage;
+	}
+	return max(vreg->min_voltage, floor);
+}
+
+/*
  * dsi_pwr_parse_supply_node() - parse power supply node from root device node
  */
 static int dsi_pwr_parse_supply_node(struct dsi_parser_utils *utils,
@@ -149,7 +173,7 @@ static int dsi_pwr_enable_vregs(struct dsi_regulator_info *regs, bool enable)
 			num_of_v = regulator_count_voltages(vreg->vreg);
 			if (num_of_v > 0) {
 				rc = regulator_set_voltage(vreg->vreg,
-							   vreg->min_voltage,
+							   dsi_pwr_min_voltage(vreg),
 							   vreg->max_voltage);
 				if (rc) {
 					DSI_ERR("Set voltage(%s) fail, rc=%d\n",
